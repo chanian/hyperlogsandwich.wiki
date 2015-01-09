@@ -3,7 +3,7 @@ A composite probabilistic data structure for cardinality estimation on frequency
 
 ## Application
 This aims to solve the general counting problem for the question:
-**Given multiset A, how many items have appeared n or more times in A?**
+> **Given multiset A, how many items have appeared n or more times?**
 
 Real world examples:
 * How many people viewed 4 or more of my Tweets this month?
