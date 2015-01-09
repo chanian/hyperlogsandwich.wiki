@@ -29,18 +29,23 @@ To achieve the desired requirements above I explored two approaches. Both approa
      initialize collection of d HyperLogLogs, HLL[0]..HLL[d - 1]
      initialize cms CountMinSketch
      for each item in stream:
-        # the 0th HyperLogLog also gets set, avoiding over-saturated CMSs
+        # the 0th HyperLogLog always gets set, avoiding over-saturated CMSs
         H[0].insert(item)
 
         cms.count(item, 1)
         frequency = cms.query(item)
-        H[frequency].insert(item)
+        H[frequency - 1].insert(item)
 
 ![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
+
+
+***
+
 
 ### HyperLogSandwich with Bloomfilter
 
 ![Bloomfilter Chain](https://pbs.twimg.com/media/B65mt-jCQAEDSQP.png)
+
      depth = d
      initialize collection of d HyperLogLogs, HLL[0]..HLL[d - 1]
      initialize bf Bloomfilters, BF[0]..BF[d - 1]
