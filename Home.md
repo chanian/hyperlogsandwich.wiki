@@ -25,7 +25,7 @@ To achieve the desired requirements above I explored two approaches. Both approa
 
 ![CountMinSketch index](https://pbs.twimg.com/media/B65mv4VCcAApKBc.png)
 
-Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-full.pdf)] to approximate the frequency of a specific item, we then use those approximations as indices into tables of HyperLogLogs, which approximate the cardinality of unique items that had that frequency in the multiset. We can arbitrarily choose how many levels of depth/frequency we case to store by simply adding more HyperLogLogs.
+Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-full.pdf)] to approximate the frequency of a specific item, we then use those approximations as indices into tables of HyperLogLogs, which approximate the cardinality of unique items that had that frequency in the multiset. We can arbitrarily choose how many levels of depth/frequency we care to store by simply adding more HyperLogLogs.
 
      depth = d
      initialize collection of d HyperLogLogs, HLL[0]..HLL[d - 1]
@@ -43,7 +43,7 @@ Take 100,000 unique items with the frequency distribution as described below:
 ![](https://pbs.twimg.com/media/B65zW01CQAAVcj3.png)
 
 ![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
-> Given this data distribution, we expect to see error increase as we start estimating larger frequencies. The probability an item has occurred with high probability decreases, however the probability for a mis-estimation of item frequency gets worse as the CountMinSketch becomes saturated.
+> Given this data distribution, we expect to see error increase as we start estimating larger frequencies. The probability an item has occurred with high probability decreases given our distribution, however the probability for a mis-estimation of item frequency increases, especially as the CountMinSketch becomes saturated.
 
 ![Error/Depth](https://pbs.twimg.com/media/B659VxJCEAAcOII.png)
 > Choosing a correct ε, such that 99.9% of estimations are within ε * M  from the true frequency, where M is the total stream size [[3](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala#L52)]
@@ -51,7 +51,7 @@ Take 100,000 unique items with the frequency distribution as described below:
 Plotting different epsilon values for our CountMinSketch, as the likelihood of a high frequency cardinality decreases (and actual cardinality becomes smaller), our errors become much higher.
 
 ## Associative Binary Operations
-Since this data structure is composed of a CounterMinSketch and several HyperLogLogs, which both can be represented as monoids[[4](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala)][[5](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/HyperLogLog.scala)], this data structure can also be represented as a Monoid. The merge or addition operation can be achieved by merging the underlying CountMinSketch, as well as merging each individual HyperLogLog. This means we can have differently sized/configured internal HyperLogLogs (eg: for space efficiency if we have prior knowledge of the distribution of the dataset), but still allows us to merge each HyperLogLog corresponding to each frequency estimation from the CountMinSketch.
+This data structure is composed of a CounterMinSketch and several HyperLogLogs, which both can be represented as monoids[[4](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala)][[5](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/HyperLogLog.scala)], this data structure can also be represented as a monoid. The merge or addition operation can be achieved by merging the underlying CountMinSketch, as well as merging each individual HyperLogLog. This also means we can have differently sized/configured internal HyperLogLogs (eg: for space efficiency if we have prior knowledge of the distribution of the dataset), but still allows us to merge each HyperLogLog corresponding to each frequency estimation from the CountMinSketch.
 
 
 ***
