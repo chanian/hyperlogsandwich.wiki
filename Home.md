@@ -16,7 +16,7 @@ Real world examples:
 
 ## Requirements / Desires
 * more space efficient than naive counting
-* support associative binary union operation
+* support associative binary operation
 
 ## Approach
 To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs, and sandwiching these datastructures between other probabilistic datastructures. First approach assembles a LinkedList, with Bloomfilters at each node, sandwiching individual HyperLogLog's along each node. The second approach uses a CountMinSketch's frequency estimations as indices into a table of HyperLogLogs.
@@ -36,13 +36,14 @@ To achieve the desired requirements above I explored two approaches. Both approa
         frequency = cms.query(item)
         H[frequency - 1].insert(item)
 
-![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
+For the given data distribution where we take 100,000 unique items with the frequency distribution as described below:
+![](https://pbs.twimg.com/media/B65zW01CQAAVcj3.png)
 
+![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
 
 ***
 
-
-### HyperLogSandwich with Bloomfilter
+### (alternative) HyperLogSandwich with Bloomfilter
 
 ![Bloomfilter Chain](https://pbs.twimg.com/media/B65mt-jCQAEDSQP.png)
 
