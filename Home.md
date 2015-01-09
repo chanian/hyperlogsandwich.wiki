@@ -1,29 +1,30 @@
 # HyperLogSandwich
-A composite probabilistic data structure for cardinality estimation on frequency based subsets of multisets.
+A probabilistic data structure for cardinality estimation on frequency grouped subsets of multisets.
 
 ![Group by uuid, Count, Group by Count](https://pbs.twimg.com/media/B65jEX9CIAAB794.png)
+> In the figure above, we first group nodes by colour, then count each occurrence, then regroup on the frequency of those occurrences, finally counting the number of coloured nodes which appeared more than n times.
 
 ## Application
 This aims to solve the general counting problem for the question:
 > **Given multiset A, how many items have appeared n or more times?**
 
 Real world examples:
-* How many people viewed 4 or more of my Tweets this month?
+* How many people viewed my Tweets 4+ times this month?
 * How many users watched this video 2 times this week?
 * How many users visited this website 3 times during an arbitrary time range?
 * How many log exceptions happened 10+ times last week?
-* How many people listened to any of these songs two or more times?
 
 ## Requirements / Desires
 * more space efficient than naive counting
 * support associative binary operation
 
 ## Approach
-To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs, and sandwiching these datastructures between other probabilistic datastructures. First approach assembles a LinkedList, with Bloomfilters at each node, sandwiching individual HyperLogLog's along each node. The second approach uses a CountMinSketch's frequency estimations as indices into a table of HyperLogLogs.
+To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures.
 
 ### HyperLogSandwich with CountMinSketch
 
 ![CountMinSketch index](https://pbs.twimg.com/media/B65mv4VCcAApKBc.png)
+Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-full.pdf)] to approximate the frequency of a specific item, we then use those approximations as indices into tables of HyperLogLogs, which approximate the cardinality of unique items that had that frequency in the multiset. We can arbitrarily choose how many levels of depth/frequency we case to store by simply adding more HyperLogLogs.
 
      depth = d
      initialize collection of d HyperLogLogs, HLL[0]..HLL[d - 1]
@@ -36,10 +37,17 @@ To achieve the desired requirements above I explored two approaches. Both approa
         frequency = cms.query(item)
         H[frequency - 1].insert(item)
 
-For the given data distribution where we take 100,000 unique items with the frequency distribution as described below:
+## Example usages:
+Take 100,000 unique items with the frequency distribution as described below:
 ![](https://pbs.twimg.com/media/B65zW01CQAAVcj3.png)
 
 ![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
+> Given this data distribution, we expect to see error increase as we start estimating larger frequencies. The probability an item has occurred with high probability decreases, however the probability for a mis-estimation of item frequency gets worse as the CountMinSketch becomes saturated.
+
+![Error/Depth](https://pbs.twimg.com/media/B659VxJCEAAcOII.png)
+> Choosing a correct ε, such that 99.9% of estimations are within ε * M  from the true frequency, where M is the total stream size [[3](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala#L52)]
+
+Plotting different epsilon values for our CountMinSketch, as the likelihood of a high frequency cardinality decreases (and actual cardinality becomes smaller), the errors in our high frequency 
 
 ***
 
