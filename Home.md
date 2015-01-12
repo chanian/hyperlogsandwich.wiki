@@ -1,5 +1,5 @@
 # HyperLogSandwich
-A probabilistic data structure for cardinality estimation on frequency grouped subsets of multisets.
+A probabilistic data structure for cardinality estimation on frequency/k-occurrence grouped subsets of multisets.
 
 ![Group by uuid, Count, Group by Count](https://pbs.twimg.com/media/B65jEX9CIAAB794.png)
 > In the figure above, we first group nodes by colour, then count each occurrence, then regroup on the frequency of those occurrences, finally counting the number of coloured nodes which appeared more than n times.
@@ -19,9 +19,10 @@ Real world examples:
 * support associative binary operation
 
 ## Approach
-To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures.
+To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures. The first approach solves the k-occurrence estimation, and the second solves the (k or more)-occurrence estimation.
 
 ### HyperLogSandwich with CountMinSketch
+(k-occurrence approximation)
 
 ![CountMinSketch index](https://pbs.twimg.com/media/B65mv4VCcAApKBc.png)
 
@@ -56,7 +57,8 @@ This data structure is composed of a CounterMinSketch and several HyperLogLogs, 
 
 ***
 
-### (alternative) HyperLogSandwich with Bloomfilter
+### HyperLogSandwich with Bloomfilter
+("k or more"-occurrence approximation)
 
 ![Bloomfilter Chain](https://pbs.twimg.com/media/B65mt-jCQAEDSQP.png)
 
