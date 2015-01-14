@@ -44,7 +44,7 @@ Take 100,000 unique items with the frequency distribution as described below:
 ![](https://pbs.twimg.com/media/B65zW01CQAAVcj3.png)
 
 ![HyperLogSandwich: Count Min Sketch, Cardinality / Error](https://pbs.twimg.com/media/B65mKzoCUAA0oQF.png)
-> Given this data distribution, we expect to see error increase as we start estimating larger frequencies. The probability an item has occurred with high probability decreases given our distribution, however the probability for a mis-estimation of item frequency increases, especially as the CountMinSketch becomes saturated.
+> Given this data distribution, we expect to see error increase as we start estimating larger frequencies. The probability an item has occurred with high frequency decreases given our distribution, however the probability for a mis-estimation of item frequency increases, especially as the CountMinSketch becomes saturated.
 
 ![Error/Depth](https://pbs.twimg.com/media/B659VxJCEAAcOII.png)
 > Choosing a correct ε, such that 99.9% of estimations are within ε * M  from the true frequency, where M is the total stream size [[3](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala#L52)]
