@@ -6,7 +6,7 @@ A probabilistic data structure for cardinality estimation on frequency/k-occurre
 
 ## Application
 This aims to solve the general counting problem for the question:
-> **Given multiset A, how many items have appeared n or more times?**
+> **Given multiset A, how many items have appeared k or more times?**
 
 Real world examples:
 * How many people viewed my Tweets 4+ times this month?
