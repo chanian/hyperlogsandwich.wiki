@@ -22,7 +22,7 @@ Real world examples:
 * support associative binary operation
 
 ## Approach
-To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided HyperLogLogs[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures. The first approach solves the k-occurrence estimation, and the second solves the (k or more)-occurrence estimation.
+To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided by the HyperLogLog[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures. The first approach solves the k-occurrence estimation, and the second solves the (k or more)-occurrence estimation.
 
 ### HyperLogSandwich with CountMinSketch
 (k-occurrence approximation)
