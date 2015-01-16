@@ -79,7 +79,7 @@ Storing a HLS per user, each storing phone numbers called ever. HLS1 âˆ© HLS2 âˆ
 
 
 ## Summary
-This is an efficient method for approximating k-occurrence cardinalities. Further research would analyze specific space efficiencies, error propagation and much more. Below is another extension of the problem solving for cumulative estimations, solving the "k or more" approximation, which may be valuable depending on the use case, or distribution of the dataset.
+The HyperLogSandwich is an efficient method for approximating k-occurrence cardinalities and also tasty snack. Further research would analyze specific space efficiencies, error propagation and much more. Below is another extension of the problem solving for cumulative estimations, solving the "k or more" approximation, which may be valuable depending on the use case, or distribution of the dataset.
 
 
 ***
