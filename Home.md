@@ -57,22 +57,19 @@ Plotting different epsilon values for our CountMinSketch, as the likelihood of a
 ## Associative Binary Operations
 This data structure is composed of a CounterMinSketch and several HyperLogLogs, which both can be represented as monoids[[4](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala)][[5](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/HyperLogLog.scala)], this data structure can also be represented as a monoid. The merge or addition operation can be achieved by merging the underlying CountMinSketch, as well as merging each individual HyperLogLog. This also means we can have differently sized/configured internal HyperLogLogs (eg: for space efficiency if we have prior knowledge of the distribution of the dataset), but still allows us to merge each HyperLogLog corresponding to each frequency estimation from the CountMinSketch.
 
-     Define HLS1 and HLS2 of the same configuration, over the same domain of items
-     Define HLS1.hll_i be the ith sub internal HyperLogLog, representing ith depth
+     Define HLS1, HLS2
+     Define HLS1_k as the cardinality estimation for k-occurring items
+     Define HLS1.hll_i be the ith sub internal HyperLogLog
      For all i, configuration of HLS1.hll_i == HLS2.hll_i
 
      Then:
      Union
-     HLS1 ∪ HLS2 = HLS3
- 
-     st. For all i, HLS3.hll_i = HLS1.hll_i ∪ HLS2.hll_i
-
+     HLS1 ∪ HLS2 = |HLS1.hll_k ∪ HLS2.hll_k|
 
      Intersection
-     HLS1 ∩ HLS2 = HLS3
+     HLS1 ∩ HLS2 = |HLS1.hll_k ∪ HLS2.hll_k| - |HLS1.hll_k| - |HLS2.hll_k|
 
-HLL Unions (http://research.neustar.biz/2012/12/17/hll-intersections-2)
-HLL Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2)
+HLL Unions & Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2/)
 
 ***
 
