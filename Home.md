@@ -72,10 +72,15 @@ The merge or addition operation can be achieved by merging the underlying indivi
 HLL Unions & Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2/)
 
 **Example1**
-Storing a HLS per week, each storing occurrences of a specific log events. HLS1 ∪ HLS2 ∪ HLS3, combines the approximations across 3 weeks, and would let use query, for example, "how many log events occurred k times during this 3 week window?".
+Storing a HLS per week, each storing occurrences of a specific log events. HLS1 ∪ HLS2 ∪ HLS3, combines the approximations across 3 weeks, and would let us query, for example, "how many log events occurred k times during this 3 week window?".
 
 **Example2:**
-Storing a HLS per user, each storing phone numbers called. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let use query, for example, "how many numbers did all 3 people call k times?".
+Storing a HLS per user, each storing phone numbers called ever. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let us query, for example, "how many numbers did all 3 people call 5 times?".
+
+
+## Summary
+This is an efficient method for approximating k-occurrence cardinalities. Further research would analyze specific space efficiencies, error propagation and much more. Below is another extension of the problem solving for cumulative estimations, solving the "k or more" approximation, which may be valuable depending on the use case, or distribution of the dataset.
+
 
 ***
 
