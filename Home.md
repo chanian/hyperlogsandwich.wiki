@@ -58,16 +58,16 @@ Plotting different epsilon values for our CountMinSketch, as the likelihood of a
 The merge or addition operation can be achieved by merging the underlying individual HyperLogLog. This also means we can have differently sized/configured internal HyperLogLogs if desirable while still supporting binary operations (eg: for space efficiency if we have prior knowledge of the distribution of the dataset). 
 
      Define HLS1, HLS2
-     Define HLS1_k as the cardinality estimation for k-occurring items
-     Define HLS1.hll_i be the ith sub internal HyperLogLog
+     Define HLS1.hll_i to be the ith sub internal HyperLogLog
+     Define |HLS1.hll_i| as the cardinality estimation for k-occurring items
      For all i, configuration of HLS1.hll_i == HLS2.hll_i
 
      Then:
      Union
-     |(HLS1 ∪ HLS2)_k| = |HLS1.hll_k ∪ HLS2.hll_k|
+     |(HLS1 ∪ HLS2).hll_k| = |HLS1.hll_k ∪ HLS2.hll_k|
 
      Intersection
-     |(HLS1 ∩ HLS2)_k| = |HLS1.hll_k ∪ HLS2.hll_k| - |HLS1.hll_k| - |HLS2.hll_k|
+     |(HLS1 ∩ HLS2).hll_k| = |HLS1.hll_k| + |HLS2.hll_k| - |HLS1.hll_k ∪ HLS2.hll_k|
 
 HLL Unions & Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2/)
 
