@@ -64,12 +64,16 @@ This data structure is composed of a CounterMinSketch and several HyperLogLogs, 
 
      Then:
      Union
-     HLS1 ∪ HLS2 = |HLS1.hll_k ∪ HLS2.hll_k|
+     |(HLS1 ∪ HLS2)_k| = |HLS1.hll_k ∪ HLS2.hll_k|
 
      Intersection
-     HLS1 ∩ HLS2 = |HLS1.hll_k ∪ HLS2.hll_k| - |HLS1.hll_k| - |HLS2.hll_k|
+     |(HLS1 ∩ HLS2)_k| = |HLS1.hll_k ∪ HLS2.hll_k| - |HLS1.hll_k| - |HLS2.hll_k|
 
 HLL Unions & Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2/)
+
+Example1: storing a HLS per week, each storing occurrences of a specific log events. HLS1 ∪ HLS2 ∪ HLS3, combines the approximations across 3 weeks, and would let use query, for example, "how many log events occurred k times during this 3 week window?".
+
+Example2: storing a HLS per user, each storing phone numbers called. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let use query, for example, "how many numbers did all 3 people call k times?".
 
 ***
 
