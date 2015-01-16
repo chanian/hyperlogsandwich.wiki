@@ -55,7 +55,7 @@ Take n unique items - and artificially introduce duplicates with the frequency d
 Plotting different epsilon values for our CountMinSketch, as the likelihood of a high frequency cardinality decreases (and actual cardinality becomes smaller), our errors become much higher.
 
 ## Associative Binary Operations
-This data structure is composed of a CounterMinSketch and several HyperLogLogs, which both can be represented as monoids[[4](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/CountMinSketch.scala)][[5](https://github.com/twitter/algebird/blob/develop/algebird-core/src/main/scala/com/twitter/algebird/HyperLogLog.scala)], this data structure can also be represented as a monoid. The merge or addition operation can be achieved by merging the underlying CountMinSketch, as well as merging each individual HyperLogLog. This also means we can have differently sized/configured internal HyperLogLogs (eg: for space efficiency if we have prior knowledge of the distribution of the dataset), but still allows us to merge each HyperLogLog corresponding to each frequency estimation from the CountMinSketch.
+The merge or addition operation can be achieved by merging the underlying individual HyperLogLog. This also means we can have differently sized/configured internal HyperLogLogs if desirable while still supporting binary operations (eg: for space efficiency if we have prior knowledge of the distribution of the dataset). 
 
      Define HLS1, HLS2
      Define HLS1_k as the cardinality estimation for k-occurring items
@@ -71,9 +71,11 @@ This data structure is composed of a CounterMinSketch and several HyperLogLogs, 
 
 HLL Unions & Intersections (http://research.neustar.biz/2012/12/17/hll-intersections-2/)
 
-Example1: storing a HLS per week, each storing occurrences of a specific log events. HLS1 ∪ HLS2 ∪ HLS3, combines the approximations across 3 weeks, and would let use query, for example, "how many log events occurred k times during this 3 week window?".
+**Example1**
+Storing a HLS per week, each storing occurrences of a specific log events. HLS1 ∪ HLS2 ∪ HLS3, combines the approximations across 3 weeks, and would let use query, for example, "how many log events occurred k times during this 3 week window?".
 
-Example2: storing a HLS per user, each storing phone numbers called. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let use query, for example, "how many numbers did all 3 people call k times?".
+**Example2:**
+Storing a HLS per user, each storing phone numbers called. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let use query, for example, "how many numbers did all 3 people call k times?".
 
 ***
 
