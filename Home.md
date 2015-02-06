@@ -8,7 +8,7 @@ A probabilistic data structure for frequency/k-occurrence cardinality estimation
 This aims to solve the general counting problem for the question:
 > **Given multiset A, how many items have appeared k times?**
 
-Unlike the HyperLogLog, which estimates the cardinality of unique items in a set, and unlike a CountMinSketch, which estimates the frequency of a specific item, the HyperLogSandwich estimates the number of unique items that have occurred for any frequency. While these exact counts could easily be computed via batch aggregation, we aim to support arbitrary composition of these structures, support for stream compute and space efficiency at the cost of low error estimation rates.
+Unlike the HyperLogLog[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], which estimates the cardinality of unique items in a set, and unlike a CountMinSketch, which estimates the frequency of a specific item, the HyperLogSandwich estimates the number of unique items that have occurred for any frequency. While these exact counts could easily be computed, we aim to support arbitrary composition of these structures, support for stream compute, and space efficiency at the cost of ideally low error rates.
 
 Real world examples:
 * How many people viewed my Tweets 4+ times this month?
@@ -21,26 +21,31 @@ Real world examples:
 * significantly more space efficient than naive counting
 * support associative binary operation
 
-## Approach
-To achieve the desired requirements above I explored two approaches. Both approaches rely on the probabilistic cardinality estimation provided by the HyperLogLog[[1](http://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf)], and sandwiching these data structures between other probabilistic data structures. The first approach solves the k-occurrence estimation, and the second solves the (k or more)-occurrence estimation.
-
-### HyperLogSandwich with CountMinSketch
-(k-occurrence approximation)
+### HyperLogSandwich: HyperLogLog + CountMinSketch
+(k+ occurrence approximation)
 
 ![CountMinSketch index](https://pbs.twimg.com/media/B7dm7zoCYAEQxa9.png)
 
-Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-full.pdf)] to approximate the frequency of a specific item, we then use those approximations as indices into tables of HyperLogLogs, which approximate the cardinality of unique items that had that frequency in the multiset. We can arbitrarily choose how many levels of depth/frequency we care to store by simply adding more HyperLogLogs.
+Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-full.pdf)] to approximate the frequency of a specific item, we then use those approximations as indices into a table of HyperLogLogs, which approximate the cardinality of unique items that had that frequency in the multiset. We can arbitrarily choose how many levels of depth/frequency we care to store by simply adding more HyperLogLogs.
 
+     // using 1-indexed arrays
      depth = d
-     initialize collection of d HyperLogLogs, HLL[0]..HLL[d - 1]
+     initialize collection of d HyperLogLogs, HLL[1]..HLL[d]
      initialize cms CountMinSketch
-     for each item in stream:
-        # the 0th HyperLogLog always gets set, avoiding over-saturated CMSs
-        H[0].insert(item)
 
+     // iterate through each item in set or stream
+     for each item in stream:
+
+        // insert item into CMS
         cms.count(item, 1)
+
+        // fetch the current frequency approximation
         frequency = cms.query(item)
-        H[frequency - 1].insert(item)
+    
+        // count a i or more occurrence of this iem
+        for i in 0..frequency-1
+           // Each HLL by design will ignore/correct for duplicates inserted
+           H[i].insert(item)
 
 ## Example usages:
 Take n unique items - and artificially introduce duplicates with the frequency distribution as described below:
@@ -77,15 +82,16 @@ Storing a HLS per week, each storing occurrences of a specific log events. HLS1 
 **Example2:**
 Storing a HLS per user, each storing phone numbers called ever. HLS1 ∩ HLS2 ∩ HLS3, intersects approximations across 3 users, and would let us query, for example, "how many numbers did all 3 people call 5 times?".
 
+## Tuning
+We can configure each HLL separately whilst still supporting binary operations (provided the internal configuration of each nth HLL match. This is especially important if there is some kno
 
 ## Summary
-The HyperLogSandwich is an efficient method for approximating k-occurrence cardinalities and also tasty snack. Further research would analyze specific space efficiencies, error propagation and much more. Below is another extension of the problem solving for cumulative estimations, solving the "k or more" approximation, which may be valuable depending on the use case, or distribution of the dataset.
+The HyperLogSandwich is an efficient method for approximating k-occurrence cardinalities and also tasty snack. Further research would analyze specific space efficiencies, error propagation and much more. 
 
 
 ***
 
-### HyperLogSandwich with Bloomfilter
-("k or more"-occurrence approximation)
+### HyperLogSandwich with Bloomfilter (alternative approaches)
 
 ![Bloomfilter Chain](https://pbs.twimg.com/media/B65mt-jCQAEDSQP.png)
 
