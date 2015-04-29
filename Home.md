@@ -64,7 +64,7 @@ The merge or addition operation can be achieved by merging the underlying indivi
 
      Define HLS1, HLS2
      Define HLS1.hll_i to be the ith sub internal HyperLogLog
-     Define |HLS1.hll_i| as the cardinality estimation for k-occurring items
+     Define |HLS1.hll_i| as the cardinality estimation for items appearing i or more times
      For all i, configuration of HLS1.hll_i == HLS2.hll_i
 
      Then:
