@@ -2,7 +2,7 @@
 A probabilistic data structure for frequency/k-occurrence cardinality estimation of multisets. [Sample implementation](https://github.com/chanian/hyperlogsandwich/blob/master/lib/hyperlog-sandwich.js)
 
 ![Group by uuid, Count, Group by Count](https://pbs.twimg.com/media/B7dkDoXCcAENelU.png)
-> "How many colors appear n-times?" In the figure above, we first group nodes by colour, then count each occurrence, then regroup on the frequency of those occurrences, finally counting the number of coloured nodes which appeared more than n times. Our HyperLogSandwich is an estimator on the size of each grouped bucket.
+> "How many colours appear n-times?" In the figure above, we first group nodes by colour, then count each occurrence, then regroup on the frequency of those occurrences, finally counting the number of coloured nodes which appeared more than n times. Our HyperLogSandwich is an estimator on the size of each grouped bucket.
 
 ## Application
 This aims to solve the general counting problem for the question:
