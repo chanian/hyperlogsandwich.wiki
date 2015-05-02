@@ -42,8 +42,8 @@ Using the Count Min Sketch[[2](http://dimacs.rutgers.edu/~graham/pubs/papers/cm-
         // fetch the current frequency approximation
         frequency = cms.query(item)
     
-        // count a i or more occurrence of this iem
-        for i in 0..frequency-1
+        // count all i or more occurrence of this item
+        for i in 1 .. max(d, frequency)
            // Each HLL by design will ignore/correct for duplicates inserted
            H[i].insert(item)
 
